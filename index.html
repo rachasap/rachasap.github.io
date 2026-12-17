@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>เกมเติมคำราชาศัพท์ร่างกายด้วยกล้อง</title>
-<meta name="claude:search" content="เกมการศึกษาเติมคำราชาศัพท์หมวดร่างกาย ผู้เล่นลากบัตรคำราชาศัพท์ไปวางในช่องว่างที่ชี้ส่วนต่างๆ บนรูปการ์ตูนใบหน้าและร่างกาย มีสองด่าน คะแนน และบอร์ดอันดับ เล่นด้วยเมาส์หรือทัชสกรีน หรือใช้กล้องจับการขยับมือเมื่อเปิดเป็นไฟล์ในเบราว์เซอร์">
+<title>เกมเติมคำราชาศัพท์ร่างกาย</title>
+<meta name="claude:search" content="เกมการศึกษาเติมคำราชาศัพท์หมวดร่างกาย ผู้เล่นหยิบบัตรคำราชาศัพท์ไปวางในช่องว่างที่ชี้ส่วนต่างๆ บนรูปการ์ตูนใบหน้าและร่างกาย เล่นคนเดียวหรือดวลกันสองคน มีคะแนนและบอร์ดอันดับ ใช้กล้องจับการกำมือเพื่อหยิบ หรือแตะลากบนมือถือและ iPad">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--sun:#ffc93c;--sea:#1fa2ff;--ink:#1b1b3a;--ok:#2ecc71;--bad:#ff5a5f}
@@ -61,7 +61,7 @@ video{transform:scaleX(-1);filter:brightness(.7)}
 .lb td:nth-child(2){text-align:left}
 .lb tr.me td{background:#ffc93c;color:var(--ink);font-weight:800}
 .lb .medal{font-size:28px}
-#lbBox{max-height:52vh;overflow:auto;width:min(640px,100%)}
+#lbBox,#lbBox3{max-height:52vh;overflow:auto;width:min(640px,100%)}
 #stage{touch-action:none;-webkit-user-select:none;user-select:none}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .lab{white-space:nowrap;overflow:hidden;text-overflow:clip}
@@ -81,6 +81,22 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #msg:empty{display:none}
 #status.err{background:#fff;color:#b91c1c;opacity:1!important;font-size:18px!important;border-radius:14px;padding:12px 16px;max-width:640px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.card{white-space:nowrap;text-align:center}
+.card.p0{background:#ff7a7a;box-shadow:0 7px 0 #b91c1c}.card.p1{background:#6cc4ff;box-shadow:0 7px 0 #1d4ed8}
+.card.held.p0,.card.held.p1{box-shadow:0 0 0 6px #fff,0 12px 0 #0006}
+.card.hot.p0,.card.hot.p1{box-shadow:0 0 0 6px var(--sun),0 7px 0 #0006}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chip{background:#ffffff18;color:#fff;border:3px solid transparent;font-size:20px;padding:10px 20px}
+.chip.on{background:#fff;color:var(--ink);border-color:var(--sun)}
+.names{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.names label{font-size:17px}
+.pn{font:inherit;font-size:20px;padding:10px 14px;border-radius:14px;border:0;width:min(260px,80vw);text-align:center;color:var(--ink)}
+#n0{box-shadow:0 0 0 4px #ff7a7a}#n1{box-shadow:0 0 0 4px #6cc4ff}
+#top .s0{background:#b91c1cdd}#top .s1{background:#1d4ed8dd}
+.vs{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.vs div{background:#ffffff18;border-radius:20px;padding:14px 26px;font-size:22px;min-width:220px}
+.vs .win{background:var(--sun);color:var(--ink)}
+.vs b{display:block;font-size:46px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -98,16 +114,24 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
 <section id="home" class="screen">
  <h1>เติมคำราชาศัพท์<br>หมวดร่างกาย</h1>
- <p>บนจอมีรูปใบหน้าและร่างกาย แต่ละส่วนมีช่องว่างชี้อยู่ ให้นักเรียนยกมือหยิบบัตรคำราชาศัพท์ แล้วพาไปเติมในช่องของส่วนร่างกายที่ถูกต้อง</p>
  <div class="how">
-  <div><b>✋</b>ยกมือค้างที่บัตรคำ<br>จนวงกลมเต็ม = หยิบ</div>
+  <div><b>✊</b>เอามือไปที่บัตรคำ<br>แล้วกำมือ = หยิบ</div>
   <div><b>🧍</b>พาบัตรไปที่ช่อง<br>ของส่วนร่างกายนั้น</div>
-  <div><b>✅</b>ค้างไว้ที่ช่อง<br>เพื่อเติมคำ</div>
+  <div><b>🖐️</b>แบมือ = ปล่อย<br>เติมคำลงช่อง</div>
  </div>
- <label style="font-size:18px">ชื่อผู้เล่น / ทีม<br><input id="pname" maxlength="24" placeholder="เช่น ป.4/1 ทีมช้าง"></label>
+ <div class="chips" role="radiogroup">
+  <button class="chip on" id="mSolo">👤 เล่นคนเดียว</button>
+  <button class="chip" id="mDuel">⚔️ ดวลกัน 2 คน</button>
+ </div>
+ <div class="names">
+  <label><span id="l0">ชื่อผู้เล่น / ทีม</span><br><input class="pn" id="n0" maxlength="20" placeholder="เช่น ป.4/1 ทีมช้าง"></label>
+  <label id="w1" class="hide">ผู้เล่นฝั่งขวา 🔵<br><input class="pn" id="n1" maxlength="20" placeholder="เช่น ทีมเสือ"></label>
+ </div>
  <div class="row">
   <button class="b1" id="goCam">📷 เริ่มเกม (ใช้กล้อง)</button>
   <button class="b2" id="goMouse">👆 เล่นด้วยการแตะ/เมาส์</button>
+ </div>
+ <div class="row">
   <button class="b3" id="goEdit">⚙️ ตั้งค่า/แก้คำ</button>
   <button class="b3" id="goLb">🏆 บอร์ดคะแนน</button>
  </div>
@@ -119,9 +143,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <p style="font-size:16px">บรรทัดละ 1 คำ: <b>คำสามัญ = ราชาศัพท์</b> (แก้ได้เฉพาะคำด้านขวา ตำแหน่งบนรูปผูกกับคำสามัญ ลบบรรทัดออกเพื่อไม่ถามส่วนนั้น)</p>
  <textarea id="words" spellcheck="false"></textarea>
  <div class="row">
-  <label>เวลาค้างมือ (วินาที) <input id="hold" type="number" min="0.3" max="3" step="0.1"></label>
   <label><input id="hint" type="checkbox"> แสดงคำสามัญในช่องว่าง</label>
-  <label>บัตรคำบนจอพร้อมกัน <input id="nc" type="number" min="2" max="6"></label>
+  <label>บัตรคำบนจอ (เล่นคนเดียว) <input id="nc" type="number" min="2" max="6"></label>
  </div>
  <div class="row"><button class="b1" id="save">บันทึก</button><button class="b3" id="reset">คืนค่าเดิม</button><button class="b3" id="back">กลับ</button></div>
 </section>
@@ -134,14 +157,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
 <section id="end" class="screen hide">
  <h1 id="endH">เก่งมาก! 🎉</h1>
- <p id="endTxt" style="font-size:26px"></p>
+ <p id="endTxt" style="font-size:24px"></p>
  <div id="lbBox"></div>
  <div class="row"><button class="b1" id="again">เล่นอีกครั้ง</button><button class="b2" id="home2">หน้าแรก</button></div>
 </section>
 
 <script type="module">
 const $=i=>document.getElementById(i);
-/* ---------- boards: anchors in SVG viewBox units ---------- */
 const SKIN='#f6c9a0',SK2='#e9a97a',HAIR='#3b2417',SHIRT='#f97316',PANTS='#334155';
 const BOARDS=[
  {name:'ด่าน 1: ใบหน้า',vb:[400,460],parts:[
@@ -196,9 +218,10 @@ const DEFAULT=`ผม = พระเกศา
 เท้า = พระบาท`;
 const KEY='rachasap_bodymap';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
-const cfg={words:st.words||DEFAULT,hold:st.hold||0.9,hint:st.hint??true,nc:st.nc||4};
+const cfg={words:st.words||DEFAULT,hint:st.hint??true,nc:st.nc||4};
 const dict=t=>Object.fromEntries(t.split('\n').map(l=>l.split('=').map(s=>s.trim())).filter(p=>p.length===2&&p[0]&&p[1]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- sound & speech ---------- */
 let ac;function beep(f,d=.15,type='sine',v=.2){try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;
@@ -206,11 +229,11 @@ let ac;function beep(f,d=.15,type='sine',v=.2){try{ac??=new AudioContext();const
 const sGood=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*90));
 const sBad=()=>{beep(220,.3,'sawtooth',.12);setTimeout(()=>beep(180,.35,'sawtooth',.12),150)};
 const sPick=()=>beep(880,.08,'square',.08);
-function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
 
-/* ---------- camera & tracking ---------- */
+/* ---------- camera & hand tracking ---------- */
 const video=$('cam'),fx=$('fx'),ctx=fx.getContext('2d');
-let mode='mouse',camOn=false,hands=null,lastVT=-1,mouse=null,mouseDown=false,motionX=null,prevPix=null;
+let mode='mouse',camOn=false,hands=null,lastVT=-1,motionX=null,prevPix=null;
 async function startCam(){
  $('status').textContent='กำลังเปิดกล้อง…';
  if(!navigator.mediaDevices?.getUserMedia)throw new Error('no-media');
@@ -221,20 +244,34 @@ async function startCam(){
  try{
   const v='0.10.14',m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/vision_bundle.mjs`);
   const fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/wasm`);
-  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2});
+  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:4});
   try{hands=await m.HandLandmarker.createFromOptions(fs,o('GPU'))}catch{hands=await m.HandLandmarker.createFromOptions(fs,o('CPU'))}
  }catch(e){console.warn(e);const c=document.createElement('canvas');c.width=80;c.height=45;motionX=c.getContext('2d',{willReadFrequently:true})}
 }
 function toScreen(nx,ny){const W=innerWidth,H=innerHeight,vw=video.videoWidth||1280,vh=video.videoHeight||720,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;
  return{x:(W-dw)/2+(1-nx)*dw,y:(H-dh)/2+ny*dh}}
-let lastP=[];
-function getPointers(){
- if(mode==='mouse')return mouse?[{...mouse,press:mouseDown}]:[];
- if(mode==='hand'&&hands&&video.readyState>=2&&video.currentTime!==lastVT){lastVT=video.currentTime;
-  const r=hands.detectForVideo(video,performance.now());
-  lastP=(r.landmarks||[]).map(l=>{const q=[0,5,9,17].map(i=>l[i]);return toScreen(q.reduce((a,b)=>a+b.x,0)/4,q.reduce((a,b)=>a+b.y,0)/4)})}
- return mode==='hand'?lastP:[];
+// closed hand = fist (3+ fingers folded) or pinch (thumb tip touches index tip)
+function isClosed(l){const a=(video.videoWidth||16)/(video.videoHeight||9),d=(p,q)=>Math.hypot((p.x-q.x)*a,p.y-q.y),w=l[0];
+ let f=0;for(const[t,p]of[[8,6],[12,10],[16,14],[20,18]])if(d(l[t],w)<d(l[p],w)*1.05)f++;
+ return f>=3||d(l[4],l[8])<d(l[0],l[9])*.3}
+let tracks=[],hid=0;
+function handPointers(){
+ const now=performance.now();tracks.forEach(t=>{t.jc=t.jo=false});
+ if(!(hands&&video.readyState>=2&&video.currentTime!==lastVT))return tracks.filter(t=>t.vis);
+ lastVT=video.currentTime;const r=hands.detectForVideo(video,now);tracks.forEach(t=>t.vis=false);
+ for(const l of r.landmarks||[]){const q=[0,5,9,17].map(i=>l[i]),pt=toScreen(q.reduce((s,b)=>s+b.x,0)/4,q.reduce((s,b)=>s+b.y,0)/4),raw=isClosed(l);
+  let best=null,bd=innerWidth*.2;for(const t of tracks)if(!t.vis){const dd=Math.hypot(t.x-pt.x,t.y-pt.y);if(dd<bd){bd=dd;best=t}}
+  if(!best){best={key:'h'+(++hid),closed:false,cnt:0};tracks.push(best)}
+  Object.assign(best,{x:pt.x,y:pt.y,seen:now,vis:true});
+  if(raw!==best.closed){if(++best.cnt>=2){best.closed=raw;best.cnt=0;raw?best.jc=true:best.jo=true}}else best.cnt=0}
+ tracks=tracks.filter(t=>now-t.seen<800);return tracks.filter(t=>t.vis);
 }
+// touch / mouse pointers (multi-touch so two players can share one iPad)
+const ptrs=new Map();
+addEventListener('pointerdown',e=>{if(mode!=='mouse'||$('hud').classList.contains('hide')||e.target.closest('button'))return;
+ ptrs.set(e.pointerId,{key:'p'+e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,closed:true,jc:true,jo:false})});
+addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{const p=ptrs.get(e.pointerId);if(p){p.closed=false;p.jo=true;p.gone=true}});
 function motionIn(rects){
  if(!motionX||video.readyState<2)return rects.map(()=>0);
  motionX.drawImage(video,0,0,80,45);const px=motionX.getImageData(0,0,80,45).data,cur=new Uint8Array(3600);
@@ -247,9 +284,13 @@ function motionIn(rects){
 }
 
 /* ---------- game state ---------- */
-let player='',gid=0,bi=0,score=0,miss=0,t0=0,labs=[],cards=[],queue=[],held=null,lostT=0,busy=false,geo=null;
+let CW=260,duel=false,names=['',''],gid=0,bi=0,pl=[],t0=0,labs=[],cards=[],decks=[],geo=null,boardBusy=false;
 const dwell=new Map();
-function newGame(){player=($('pname').value.trim()||'ผู้เล่น').slice(0,24);gid++;bi=0;score=0;miss=0;t0=Date.now();show('hud');startBoard()}
+const newPl=()=>({ok:0,miss:0});
+const pts=i=>Math.max(0,pl[i].ok*10-pl[i].miss*2);
+function newGame(){
+ names=[($('n0').value.trim()||(duel?'ฝั่งแดง':'ผู้เล่น')).slice(0,20),($('n1').value.trim()||'ฝั่งน้ำเงิน').slice(0,20)];
+ gid++;bi=0;pl=[newPl(),newPl()];t0=Date.now();show('hud');startBoard()}
 function startBoard(){
  const B=BOARDS[bi],D=dict(cfg.words);
  $('board').innerHTML=`<svg viewBox="0 0 ${B.vb[0]} ${B.vb[1]}">${B.svg}</svg>`;
@@ -257,27 +298,27 @@ function startBoard(){
  labs=B.parts.filter(p=>D[p[0]]).map(([c,x,y])=>{const el=document.createElement('div');el.className='lab';
   if(cfg.hint){const s=document.createElement('small');s.textContent=c;el.appendChild(s)}
   const sp=document.createElement('span');sp.textContent='?';el.appendChild(sp);$('hud').appendChild(el);
-  return{c,ans:D[c],ax:x,ay:y,el,done:false}});
+  return{c,ans:D[c],ax:x,ay:y,el,done:false,busy:false}});
  if(!labs.length){bi++;return bi<BOARDS.length?startBoard():finish()}
- queue=shuffle(labs.map(l=>l.ans));cards=[];held=null;busy=false;dwell.clear();
+ decks=[shuffle(labs.map(l=>l.ans)),shuffle(labs.map(l=>l.ans))];cards=[];boardBusy=false;dwell.clear();
  $('ttl').textContent=B.name;layout();fillCards();upd();
 }
-const pts=()=>Math.max(0,score*10-miss*2);
-function upd(){$('sc').textContent=`👤 ${player} · ⭐ ${pts()}`;$('num').textContent=`เติมแล้ว ${labs.filter(l=>l.done).length}/${labs.length}`}
-// screen geometry: board in the middle, blank labels beside it, word cards on the outer edges
+function upd(){
+ const n=`${labs.filter(l=>l.done).length}/${labs.length}`;
+ if(duel){$('sc').className='s0';$('sc').textContent=`🔴 ${names[0]} ${pts(0)}`;$('num').className='s1';$('num').textContent=`🔵 ${names[1]} ${pts(1)}`;$('ttl').textContent=`${BOARDS[bi].name.split(':')[1].trim()} ${n}`}
+ else{$('sc').className=$('num').className='';$('sc').textContent=`👤 ${names[0]} · ⭐ ${pts(0)}`;$('num').textContent='เติมแล้ว '+n;$('ttl').textContent=BOARDS[bi].name}
+}
 function layout(){
  if(!labs.length)return;const B=BOARDS[bi],W=innerWidth,H=innerHeight,port=H>W*1.05,small=W<700||H<500;
  const top=small?44:64,bot=small?12:56,mid=B.vb[0]/2,ar=B.vb[0]/B.vb[1];
  const u=port?Math.min(1,W/620,H/1000):Math.min(1,W/1240,H/700);document.documentElement.style.setProperty('--u',u);
  let alt=0;labs.forEach(l=>{l.side=l.ax<mid?0:l.ax>mid?1:(alt++%2)});
  const nMax=Math.max(...[0,1].map(sd=>labs.filter(l=>l.side===sd).length));
+ const nSolo=Math.min(6,Math.max(2,cfg.nc));
  let lw,bw,bx,by,bH,tray=0;
- if(port){ // phone/iPad upright: board + labels on top, card tray at the bottom
-  tray=Math.min(H*.24,Math.max(150,Math.ceil(cfg.nc/2)*80*u+30));lw=W*.27;
+ if(port){tray=Math.min(H*.24,Math.max(150,(duel?2:Math.ceil(nSolo/2))*80*u+30));lw=W*.27;
   const areaH=H-top-tray-10;bw=Math.min(W-2*lw-28,areaH*.8*ar);bH=bw/ar;bx=(W-bw)/2;by=top+(areaH-bH)/2;
- }else{
-  const bh=H-top-bot;lw=Math.max(150*u,W*.12);bw=Math.min(bh*ar,W*(u<1?.3:.34));bH=bw/ar;bx=(W-bw)/2;by=top+(bh-bH)/2;
- }
+ }else{const bh=H-top-bot;lw=Math.max(150*u,W*.12);bw=Math.min(bh*ar,W*(u<1?.3:.34));bH=bw/ar;bx=(W-bw)/2;by=top+(bh-bH)/2}
  const k=bw/B.vb[0],lo=top+4,hi=H-(port?tray:bot)-4,gap=Math.min((cfg.hint?66:52)*Math.max(u,.7),(hi-lo)/nMax);
  Object.assign($('board').style,{left:bx+'px',top:by+'px',width:bw+'px',height:bH+'px'});
  for(const side of[0,1]){const L=labs.filter(l=>l.side===side).sort((a,b)=>a.ay-b.ay);
@@ -285,48 +326,66 @@ function layout(){
   const over=y-gap/2-hi;if(over>0)L.forEach(l=>l.y-=over);
   for(let i=L.length-2;i>=0;i--)L[i].y=Math.min(L[i].y,L[i+1].y-gap);
   L.forEach(l=>{l.x=side?bx+bw+lw/2+(port?6:12):bx-lw/2-(port?6:12);Object.assign(l.el.style,{left:l.x+'px',top:l.y+'px',minWidth:lw+'px',maxWidth:lw+'px'})})}
- let sl;
- if(port){const rows=Math.ceil(cfg.nc/2);sl=Array.from({length:cfg.nc},(_,i)=>({x:W*(i%2?.74:.26),y:H-tray+(Math.floor(i/2)+.5)*(tray-8)/rows}))}
- else{const edge=bx-lw-12,cx=[edge/2,W-edge/2];sl=[[cx[0],.3],[cx[1],.3],[cx[0],.62],[cx[1],.62],[cx[0],.9],[cx[1],.9]].slice(0,cfg.nc).map(([x,f])=>({x,y:top+f*(H-top-bot)}))}
+ let sl,cw;
+ if(port){if(duel){sl=[0,1].flatMap(o=>[0,1].map(r=>({x:W*(o?.75:.25),y:H-tray+(r+.5)*(tray-8)/2,o})));cw=W*.44}
+  else{const rows=Math.ceil(nSolo/2);sl=Array.from({length:nSolo},(_,i)=>({x:W*(i%2?.74:.26),y:H-tray+(Math.floor(i/2)+.5)*(tray-8)/rows,o:0}));cw=W*.44}}
+ else{const edge=bx-lw-12,cx=[edge/2,W-edge/2];cw=edge-14;
+  if(duel)sl=[0,1].flatMap(o=>[.22,.52,.82].map(f=>({x:cx[o],y:top+f*(H-top-bot),o})));
+  else sl=[[cx[0],.3],[cx[1],.3],[cx[0],.62],[cx[1],.62],[cx[0],.9],[cx[1],.9]].slice(0,nSolo).map(([x,f])=>({x,y:top+f*(H-top-bot),o:0}))}
+ CW=cw;
  geo={slots:sl};
- cards.forEach(c=>{c.home=geo.slots[c.slot];if(c!==held&&!busy){c.x=c.home.x;c.y=c.home.y;place(c)}});
+ cards.forEach(c=>{fit(c.el);c.home=geo.slots[c.slot];if(!c.holder&&!c.busy){c.x=c.home.x;c.y=c.home.y;place(c)}});
 }
+// shrink a word card's text until it fits its column (Thai words must not break mid-word)
+function fit(el){el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);while(el.offsetWidth>CW&&f>12){f-=1;el.style.fontSize=f+'px'}}
 function fillCards(){
- geo.slots.forEach((s,i)=>{if(cards.some(c=>c.slot===i)||!queue.length)return;const w=queue.shift(),el=document.createElement('div');
-  el.className='card';el.textContent=w;$('hud').appendChild(el);const c={w,el,slot:i,home:s,x:s.x,y:s.y};place(c);cards.push(c);
-  el.addEventListener('pointerdown',e=>{if(mode!=='mouse'||busy)return;e.preventDefault();grab(c);mouse={x:e.clientX,y:e.clientY};mouseDown=true})});
+ geo.slots.forEach((s,i)=>{if(cards.some(c=>c.slot===i))return;
+  const open=labs.filter(l=>!l.done).map(l=>l.ans),mine=cards.filter(c=>c.o===s.o).map(c=>c.w),dk=decks[s.o];
+  let w;while(dk.length){const x=dk.shift();if(open.includes(x)&&!mine.includes(x)){w=x;break}}
+  if(!w)return;const el=document.createElement('div');
+  el.className='card'+(duel?' p'+s.o:'');el.textContent=w;$('hud').appendChild(el);fit(el);const c={w,el,slot:i,o:s.o,home:s,x:s.x,y:s.y,holder:null,busy:false};place(c);cards.push(c)});
 }
 const place=c=>{c.el.style.left=c.x+'px';c.el.style.top=c.y+'px'};
-function grab(c){if(held||busy)return;held=c;c.el.classList.add('held');sPick();say(c.w)}
-function release(){if(!held)return;held.el.classList.remove('held');held.x=held.home.x;held.y=held.home.y;place(held);held=null}
+function grab(c,key){c.holder=key;c.el.classList.add('held');sPick();say(c.w)}
+function goHome(c){c.holder=null;c.el.classList.remove('held');c.x=c.home.x;c.y=c.home.y;place(c)}
+function removeCard(c){cards=cards.filter(x=>x!==c);c.el.classList.add('gone');setTimeout(()=>c.el.remove(),300)}
 function drop(c,l){
- busy=true;c.x=l.x;c.y=l.y;c.el.classList.remove('held');place(c);held=null;const g=gid;
+ c.busy=true;l.busy=true;c.holder=null;c.x=l.x;c.y=l.y;c.el.classList.remove('held');place(c);const g=gid,who=c.o;
  setTimeout(()=>{if(g!==gid)return;
-  if(c.w===l.ans){l.done=true;l.el.classList.add('ok');l.el.lastChild.textContent=l.ans;c.el.classList.add('gone');score++;
-   cards=cards.filter(x=>x!==c);setTimeout(()=>c.el.remove(),300);sGood();confetti(l.x,l.y);say(`${l.c} ราชาศัพท์คือ ${l.ans}`);
-   $('msg').textContent=['ถูกต้อง! 🎉','เยี่ยมมาก! ⭐','เก่งสุดๆ! 👏'][Math.random()*3|0];upd();
-   setTimeout(()=>{if(g!==gid)return;$('msg').textContent='';busy=false;
-    if(labs.every(l=>l.done)){bi++;if(bi<BOARDS.length){$('msg').textContent='ไปด่านต่อไป! 🚀';setTimeout(()=>{if(g===gid){$('msg').textContent='';startBoard()}},1500)}else finish()}
-    else fillCards()},1400);
-  }else{miss++;upd();c.el.classList.add('bad');l.el.classList.add('no');sBad();$('msg').textContent=`${c.w} ไม่ใช่${cfg.hint?' '+l.c:'ส่วนนี้'} ลองใหม่นะ 💪`;
-   setTimeout(()=>{if(g!==gid)return;c.el.classList.remove('bad');l.el.classList.remove('no');c.x=c.home.x;c.y=c.home.y;place(c);busy=false;$('msg').textContent=''},900)}
- },380);
+  if(c.w===l.ans&&!l.done){l.done=true;l.busy=false;l.el.classList.add('ok');if(duel)l.el.style.borderColor=who?'#1d4ed8':'#b91c1c';
+   l.el.lastChild.textContent=l.ans;pl[who].ok++;removeCard(c);
+   cards.filter(x=>x.w===l.ans).forEach(removeCard); // the other player's copy is no longer needed
+   sGood();confetti(l.x,l.y);say(`${l.c} ราชาศัพท์คือ ${l.ans}`);
+   msg(duel?`${who?'🔵':'🔴'} ${names[who]} +10!`:['ถูกต้อง! 🎉','เยี่ยมมาก! ⭐','เก่งสุดๆ! 👏'][Math.random()*3|0]);upd();
+   if(labs.every(l=>l.done)){boardBusy=true;setTimeout(()=>{if(g!==gid)return;bi++;if(bi<BOARDS.length){msg('ไปด่านต่อไป! 🚀');setTimeout(()=>{if(g===gid)startBoard()},1300)}else finish()},1400)}
+   else setTimeout(()=>{if(g===gid)fillCards()},450);
+  }else{pl[who].miss++;upd();c.el.classList.add('bad');l.el.classList.add('no');sBad();
+   msg(`${duel?(who?'🔵 ':'🔴 '):''}${c.w} ไม่ใช่${cfg.hint?' '+l.c:'ส่วนนี้'} 💪`);
+   setTimeout(()=>{if(g!==gid)return;c.el.classList.remove('bad');l.el.classList.remove('no');l.busy=false;c.busy=false;goHome(c)},800)}
+ },350);
 }
+let msgT;function msg(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',1600)}
+
+/* ---------- results & leaderboard ---------- */
 const LBK='rachasap_board';
 function getLb(){try{return JSON.parse(localStorage.getItem(LBK)||'[]')}catch{return[]}}
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const rank=a=>a.sort((x,y)=>y.p-x.p||x.t-y.t);
-function lbHtml(list,meId){
+function lbHtml(list,meIds=[]){
  if(!list.length)return '<p style="opacity:.8">ยังไม่มีคะแนน มาเล่นกันเลย!</p>';
- const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  return `<table class="lb"><tr><th>อันดับ</th><th style="text-align:left">ชื่อ</th><th>คะแนน</th><th>ผิด</th><th>เวลา</th></tr>${list.map((r,i)=>
-  `<tr class="${r.id===meId?'me':''}"><td class="medal">${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.n)}</td><td><b>${r.p}</b></td><td>${r.m}</td><td>${fmt(r.t)}</td></tr>`).join('')}</table>`}
-function finish(){show('end');const s=Math.round((Date.now()-t0)/1000),me={id:Date.now(),n:player,p:pts(),c:score,m:miss,t:s,d:new Date().toLocaleDateString('th-TH')};
- const list=rank([...getLb(),me]).slice(0,50);try{localStorage.setItem(LBK,JSON.stringify(list))}catch{}
- const r=list.findIndex(x=>x.id===me.id)+1;
- $('endH').textContent=r===1?'แชมป์! 🏆':r&&r<=3?'ติดท็อป 3! 🎉':'เก่งมาก! 🎉';
- $('endTxt').textContent=`${player} ได้ ${me.p} คะแนน · ถูก ${score} คำ ผิด ${miss} ครั้ง · เวลา ${fmt(s)}${r?' · อันดับที่ '+r:''}`;
- $('lbBox').innerHTML=lbHtml(list.slice(0,10),me.id);sGood()}
+  `<tr class="${meIds.includes(r.id)?'me':''}"><td class="medal">${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.n)}${r.v?' ⚔️':''}</td><td><b>${r.p}</b></td><td>${r.m}</td><td>${fmt(r.t)}</td></tr>`).join('')}</table>`}
+function finish(){
+ show('end');const s=Math.round((Date.now()-t0)/1000),now=Date.now();
+ const recs=(duel?[0,1]:[0]).map(i=>({id:now+i,n:names[i],p:pts(i),c:pl[i].ok,m:pl[i].miss,t:s,v:duel?1:0}));
+ const list=rank([...getLb(),...recs]).slice(0,50);try{localStorage.setItem(LBK,JSON.stringify(list))}catch{}
+ if(duel){const d=pts(0)-pts(1),w=d>0?0:d<0?1:-1;
+  $('endH').textContent=w<0?'เสมอกัน! 🤝':`${w?'🔵':'🔴'} ${names[w]} ชนะ! 🏆`;
+  $('endTxt').innerHTML=`<div class="vs">${[0,1].map(i=>`<div class="${i===w?'win':''}">${i?'🔵':'🔴'} ${esc(names[i])}<b>${pts(i)}</b>ถูก ${pl[i].ok} · ผิด ${pl[i].miss}</div>`).join('')}</div>`;
+ }else{const r=list.findIndex(x=>x.id===recs[0].id)+1;
+  $('endH').textContent=r===1?'แชมป์! 🏆':r&&r<=3?'ติดท็อป 3! 🎉':'เก่งมาก! 🎉';
+  $('endTxt').textContent=`${names[0]} ได้ ${pts(0)} คะแนน · ถูก ${pl[0].ok} คำ ผิด ${pl[0].miss} ครั้ง · เวลา ${fmt(s)}${r?' · อันดับที่ '+r:''}`}
+ $('lbBox').innerHTML=lbHtml(list.slice(0,10),recs.map(r=>r.id));sGood()}
 const inside=(p,r,pad=0)=>p.x>r.left-pad&&p.x<r.right+pad&&p.y>r.top-pad&&p.y<r.bottom+pad;
 
 /* ---------- effects & main loop ---------- */
@@ -334,35 +393,35 @@ let parts=[];
 function confetti(x,y){for(let i=0;i<70;i++){const a=Math.random()*6.28,s=3+Math.random()*8;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,c:`hsl(${Math.random()*360},90%,60%)`,l:80})}}
 function ring(x,y,p,col){ctx.lineWidth=10;ctx.strokeStyle='#ffffff66';ctx.beginPath();ctx.arc(x,y,38,0,6.28);ctx.stroke();
  if(p>0){ctx.strokeStyle=col;ctx.beginPath();ctx.arc(x,y,38,-1.57,-1.57+6.28*Math.min(1,p));ctx.stroke()}}
+const labAt=c=>labs.find(l=>!l.done&&!l.busy&&inside(c,l.el.getBoundingClientRect(),20));
 let lastT=performance.now();
 function loop(t){
  const dt=Math.min(.1,(t-lastT)/1000);lastT=t;fx.width=innerWidth;fx.height=innerHeight;ctx.clearRect(0,0,fx.width,fx.height);
  if(!$('hud').classList.contains('hide')&&labs.length){
   labs.forEach(l=>{const r=l.el.getBoundingClientRect(),ex=l.side?r.left:r.right;ctx.strokeStyle=l.done?'#16a34a':'#1fa2ff';ctx.lineWidth=3;
    ctx.beginPath();ctx.moveTo(ex,l.y);ctx.lineTo(l.px,l.py);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(l.px,l.py,8,0,6.28);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()});
-  const P=getPointers(),hs=+cfg.hold||.9,open=labs.filter(l=>!l.done);
   cards.forEach(c=>c.el.classList.remove('hot'));labs.forEach(l=>l.el.classList.remove('hot'));
-  if(mode==='motion'&&!busy){
-   // wave at a card to pick it, then wave at a blank to place it
-   const targets=held?open.map(l=>l.el):cards.map(c=>c.el),m=motionIn(targets.map(e=>e.getBoundingClientRect()));
-   targets.forEach((e,i)=>{const k=(held?'L':'C')+i,v=Math.max(0,(dwell.get(k)||0)+(m[i]>.1?dt/hs:-dt));dwell.set(k,v);
-    if(v>0){e.classList.add('hot');const r=e.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2,v,held?'#2ecc71':'#ffc93c')}
-    if(v>=1&&!busy){dwell.clear();held?drop(held,open[i]):grab(cards[i])}});
-  }else if(held&&!busy){
-   const p=P.length?P.reduce((a,b)=>Math.hypot(a.x-held.x,a.y-held.y)<Math.hypot(b.x-held.x,b.y-held.y)?a:b):null;
-   if(p){lostT=0;held.x+=(p.x-held.x)*.6;held.y+=(p.y-held.y)*.6;place(held);
-    const l=open.find(l=>inside(held,l.el.getBoundingClientRect(),20));
-    if(l){l.el.classList.add('hot');const key='d'+l.c,v=mode==='mouse'?(p.press?0:1):(dwell.get(key)||0)+dt/(hs*.7);
-     for(const k of[...dwell.keys()])if(k!==key)dwell.delete(k);dwell.set(key,v);ring(held.x,held.y,v,'#2ecc71');if(v>=1){dwell.clear();drop(held,l)}}
-    else{dwell.clear();if(mode==='mouse'&&!p.press)release()}
-   }else if((lostT+=dt)>1.5)release();
-  }else if(!busy&&mode==='hand'){
-   const seen=new Set();
-   P.forEach(p=>{const c=cards.find(c=>inside(p,c.el.getBoundingClientRect(),25));
-    if(c){seen.add(c.w);const v=(dwell.get(c.w)||0)+dt/hs;dwell.set(c.w,v);c.el.classList.add('hot');ring(p.x,p.y,v,'#ffc93c');if(v>=1){dwell.clear();grab(c)}}});
-   for(const k of[...dwell.keys()])if(!seen.has(k))dwell.delete(k);
+  if(mode==='motion'){
+   // fallback without hand tracking: wave at a card to pick it, then wave at a blank to place it
+   const sel=cards.find(c=>c.holder==='m'),open=labs.filter(l=>!l.done&&!l.busy),pool=sel?open.map(l=>l.el):cards.filter(c=>!c.busy).map(c=>c.el);
+   const items=sel?open:cards.filter(c=>!c.busy),m=boardBusy?[]:motionIn(pool.map(e=>e.getBoundingClientRect()));
+   pool.forEach((e,i)=>{const k=(sel?'L':'C')+i,v=Math.max(0,(dwell.get(k)||0)+(m[i]>.1?dt/.9:-dt));dwell.set(k,v);
+    if(v>0){e.classList.add('hot');const r=e.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2,v,sel?'#2ecc71':'#ffc93c')}
+    if(v>=1){dwell.clear();sel?drop(sel,items[i]):grab(items[i],'m')}});
+  }else{
+   const P=mode==='hand'?handPointers():[...ptrs.values()],alive=new Set(mode==='hand'?tracks.map(t=>t.key):P.map(p=>p.key));
+   for(const p of P){
+    const c=cards.find(c=>c.holder===p.key);
+    if(c){c.x+=(p.x-c.x)*.6;c.y+=(p.y-c.y)*.6;place(c);const l=labAt(c);if(l)l.el.classList.add('hot');
+     if(p.jo){l&&!boardBusy?drop(c,l):goHome(c)}}
+    else if(p.jc&&!boardBusy){const q=p.sx!=null?{x:p.sx,y:p.sy}:p,c2=cards.find(c=>!c.holder&&!c.busy&&inside(q,c.el.getBoundingClientRect(),30));if(c2)grab(c2,p.key)}
+    else if(!p.closed&&mode==='hand'){const c2=cards.find(c=>!c.holder&&!c.busy&&inside(p,c.el.getBoundingClientRect(),30));
+     if(c2){c2.el.classList.add('hot');ctx.font='600 20px Kanit,sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('✊ กำมือเพื่อหยิบ',p.x,p.y-48)}}
+   }
+   cards.forEach(c=>{if(c.holder&&!alive.has(c.holder))goHome(c)});
+   if(mode==='hand')P.forEach(p=>{ctx.font='54px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.closed?'✊':'🖐️',p.x,p.y)});
+   for(const[k,p]of ptrs){p.jc=p.jo=false;if(p.gone)ptrs.delete(k)}
   }
-  if(mode==='hand')P.forEach(p=>{ctx.fillStyle='#ffc93c';ctx.strokeStyle='#1b1b3a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,16,0,6.28);ctx.fill();ctx.stroke()});
  }
  parts=parts.filter(q=>q.l-->0);parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.35;ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,10,14)});
  requestAnimationFrame(loop);
@@ -371,32 +430,37 @@ requestAnimationFrame(loop);
 
 /* ---------- UI ---------- */
 function show(id){['home','edit','end','lbs'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('hud').classList.toggle('hide',id!=='hud')}
-const modeTxt=()=>({hand:'✋ โหมดติดตามมือ',motion:'👋 โหมดตรวจจับการเคลื่อนไหว: โบกมือที่บัตรคำ แล้วโบกที่ช่องว่าง',mouse:'👆 แตะค้างที่บัตรคำ แล้วลากไปวาง'}[mode]);
-$('goCam').onclick=async()=>{$('status').classList.remove('err');try{if(!camOn)await startCam();mode=hands?'hand':'motion';$('mode').textContent=modeTxt();$('status').textContent='';newGame()}
- catch(e){console.warn(e);$('status').classList.add('err');$('status').textContent=camError(e)}};
+const modeTxt=()=>({hand:'✊ กำมือที่บัตรเพื่อหยิบ · 🖐️ แบมือที่ช่องเพื่อวาง',motion:'👋 โหมดสำรอง: โบกมือที่บัตรคำ แล้วโบกที่ช่องว่าง',mouse:'👆 แตะค้างที่บัตรคำ แล้วลากไปวาง'}[mode]);
+function setDuel(v){duel=v;$('mDuel').classList.toggle('on',v);$('mSolo').classList.toggle('on',!v);$('w1').classList.toggle('hide',!v);
+ $('l0').textContent=v?'ผู้เล่นฝั่งซ้าย 🔴':'ชื่อผู้เล่น / ทีม'}
+$('mSolo').onclick=()=>setDuel(false);$('mDuel').onclick=()=>setDuel(true);
 function camError(e){
  const inFrame=(()=>{try{return self!==top}catch{return true}})(),n=e&&e.name||'';
- if(inFrame)return '📷 หน้านี้เปิดอยู่ในลิงก์ของ Claude ซึ่งไม่อนุญาตให้ใช้กล้อง ให้ดาวน์โหลดไฟล์ index.html แล้วเปิดใน Chrome บนคอมพิวเตอร์ หรือเปิดจากเว็บไซต์ https ของเกม — ตอนนี้กด "เล่นด้วยการแตะ/เมาส์" แทนได้';
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return '📷 การเปิดแบบนี้ใช้กล้องไม่ได้ ต้องเปิดผ่านเว็บไซต์ https หรือเปิดไฟล์ใน Chrome บนคอมพิวเตอร์ (iPhone/iPad เปิดไฟล์ตรงๆ ใช้กล้องไม่ได้)';
- if(n==='NotAllowedError'||n==='SecurityError')return '📷 เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง: กดไอคอนกล้อง/แม่กุญแจที่แถบที่อยู่ เลือก "อนุญาต" แล้วรีเฟรชหน้า (Windows: ตั้งค่า > ความเป็นส่วนตัว > กล้อง ต้องเปิดให้แอปเดสก์ท็อปใช้ได้)';
+ if(inFrame)return '📷 หน้านี้เปิดอยู่ในลิงก์ของ Claude ซึ่งไม่อนุญาตให้ใช้กล้อง ให้เปิดจากเว็บไซต์ของเกม (github.io) — ตอนนี้กด "เล่นด้วยการแตะ/เมาส์" แทนได้';
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return '📷 การเปิดแบบนี้ใช้กล้องไม่ได้ ต้องเปิดผ่านเว็บไซต์ https หรือเปิดไฟล์ใน Chrome บนคอมพิวเตอร์';
+ if(n==='NotAllowedError'||n==='SecurityError')return '📷 เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง: กดไอคอนกล้อง/แม่กุญแจที่แถบที่อยู่ เลือก "อนุญาต" แล้วรีเฟรชหน้า (iPhone/iPad: การตั้งค่า > Safari > กล้อง > อนุญาต)';
  if(n==='NotFoundError'||n==='OverconstrainedError')return '📷 ไม่พบกล้อง: ตรวจสอบว่าเสียบเว็บแคมแล้ว';
  if(n==='NotReadableError'||n==='AbortError')return '📷 กล้องถูกโปรแกรมอื่นใช้อยู่ (เช่น Zoom, Meet, LINE, Teams) ปิดโปรแกรมนั้นแล้วลองใหม่';
  return '📷 เปิดกล้องไม่ได้ ('+(n||e)+') ลองรีเฟรชหน้า หรือกด "เล่นด้วยการแตะ/เมาส์" แทน'}
+$('goCam').onclick=async()=>{$('status').classList.remove('err');try{if(!camOn)await startCam();mode=hands?'hand':'motion';$('mode').textContent=modeTxt();$('status').textContent='';newGame()}
+ catch(e){console.warn(e);$('status').classList.add('err');$('status').textContent=camError(e)}};
 $('goMouse').onclick=()=>{mode='mouse';$('mode').textContent=modeTxt();newGame()};
-$('goEdit').onclick=()=>{$('words').value=cfg.words;$('hold').value=cfg.hold;$('hint').checked=cfg.hint;$('nc').value=cfg.nc;show('edit')};
-$('save').onclick=()=>{Object.assign(cfg,{words:$('words').value,hold:+$('hold').value||.9,hint:$('hint').checked,nc:Math.min(6,Math.max(2,+$('nc').value||4))});
+$('goEdit').onclick=()=>{$('words').value=cfg.words;$('hint').checked=cfg.hint;$('nc').value=cfg.nc;show('edit')};
+$('save').onclick=()=>{Object.assign(cfg,{words:$('words').value,hint:$('hint').checked,nc:Math.min(6,Math.max(2,+$('nc').value||4))});
  try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}show('home');$('status').textContent='บันทึกแล้ว'};
 $('reset').onclick=()=>{$('words').value=DEFAULT};$('back').onclick=()=>show('home');
-$('again').onclick=newGame;
-$('goLb').onclick=()=>{$('lbClear').textContent='ล้างบอร์ดคะแนน';$('lbBox2').innerHTML=`<div id="lbBox">${lbHtml(rank(getLb()).slice(0,20))}</div>`;show('lbs')};
+$('again').onclick=newGame;$('home2').onclick=()=>show('home');
+$('quit').onclick=()=>{gid++;cards.forEach(c=>c.holder=null);ptrs.clear();show('home')};$('xq').onclick=()=>$('quit').click();
+$('goLb').onclick=()=>{$('lbClear').textContent='ล้างบอร์ดคะแนน';delete $('lbClear').dataset.sure;$('lbBox2').innerHTML=`<div id="lbBox3">${lbHtml(rank(getLb()).slice(0,20))}</div>`;show('lbs')};
 $('lbBack').onclick=()=>show('home');
-$('lbClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){try{localStorage.removeItem(LBK)}catch{}b.dataset.sure='';$('goLb').onclick()}else{b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'}};
-try{$('pname').value=localStorage.getItem('rachasap_last')||''}catch{}
-$('pname').addEventListener('change',()=>{try{localStorage.setItem('rachasap_last',$('pname').value)}catch{}});$('home2').onclick=()=>show('home');$('quit').onclick=()=>{gid++;release();show('home')};
-addEventListener('pointermove',e=>{if(mode==='mouse')mouse={x:e.clientX,y:e.clientY}});
-addEventListener('pointerup',()=>{mouseDown=false});addEventListener('pointercancel',()=>{mouseDown=false});
-$('xq').onclick=()=>$('quit').click();
+$('lbClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){try{localStorage.removeItem(LBK)}catch{}$('goLb').onclick()}else{b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'}};
+try{const s=JSON.parse(localStorage.getItem('rachasap_names')||'{}');$('n0').value=s.a||'';$('n1').value=s.b||'';if(s.d)setDuel(true)}catch{}
+for(const i of['n0','n1'])$(i).addEventListener('change',()=>{try{localStorage.setItem('rachasap_names',JSON.stringify({a:$('n0').value,b:$('n1').value,d:duel}))}catch{}});
+for(const i of['mSolo','mDuel'])$(i).addEventListener('click',()=>{try{localStorage.setItem('rachasap_names',JSON.stringify({a:$('n0').value,b:$('n1').value,d:duel}))}catch{}});
 addEventListener('resize',layout);
+// test hook: lets an automated test feed in synthetic hand landmarks
+window.__rs={hand:f=>{hands={detectForVideo:()=>({landmarks:f()})};mode='hand'},
+ inv:(x,y)=>{const W=innerWidth,H=innerHeight,vw=video.videoWidth||1280,vh=video.videoHeight||720,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;return{x:1-(x-(W-dw)/2)/dw,y:(y-(H-dh)/2)/dh}}};
 </script>
 </body>
 </html>
