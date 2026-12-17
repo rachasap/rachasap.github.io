@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>เกมเติมคำราชาศัพท์ร่างกายด้วยกล้อง</title>
+<meta name="claude:search" content="เกมการศึกษาเติมคำราชาศัพท์หมวดร่างกาย ผู้เล่นลากบัตรคำราชาศัพท์ไปวางในช่องว่างที่ชี้ส่วนต่างๆ บนรูปการ์ตูนใบหน้าและร่างกาย มีสองด่าน คะแนน และบอร์ดอันดับ เล่นด้วยเมาส์หรือทัชสกรีน หรือใช้กล้องจับการขยับมือเมื่อเปิดเป็นไฟล์ในเบราว์เซอร์">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#ffc93c;--sea:#1fa2ff;--ink:#1b1b3a;--ok:#2ecc71;--bad:#ff5a5f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#12123a;color:#fff;font-family:Kanit,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:14px 26px;font-size:22px;font-weight:600}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+#stage{position:fixed;inset:0}
+video,#fx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1);filter:brightness(.7)}
+#fx{pointer-events:none;z-index:11}
+.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:18px;padding:24px;text-align:center;
+ background:radial-gradient(circle at 30% 20%,#2d5bff 0,#1b1b6a 45%,#12123a 100%)}
+.screen h1{font-size:clamp(36px,6vw,68px);margin:0;line-height:1.1;color:var(--sun);text-shadow:0 6px 0 #c2410c}
+.screen p{font-size:20px;max-width:780px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.b1{background:var(--sun);color:var(--ink);box-shadow:0 6px 0 #c2410c}
+.b2{background:#fff;color:var(--ink);box-shadow:0 6px 0 #94a3b8}
+.b3{background:transparent;color:#fff;border:2px solid #fff8}
+.hide{display:none!important}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:820px;width:100%}
+.how div{background:#ffffff18;border-radius:18px;padding:14px;font-size:17px}
+.how b{display:block;font-size:40px}
+#edit textarea{width:min(560px,100%);height:50vh;font:18px/1.6 Kanit,sans-serif;border-radius:12px;padding:12px;color:#111}
+#edit label{font-size:18px}
+#edit input[type=number]{font-size:18px;width:80px;border-radius:8px;padding:4px 8px}
+#edit input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+#hud{position:absolute;inset:0;z-index:10;pointer-events:none}
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;font-size:22px;font-weight:600}
+#top span{background:#000a;border-radius:999px;padding:4px 18px}
+#board{position:absolute;background:#fffffff2;border-radius:32px;box-shadow:0 10px 0 #0004}
+#board svg{width:100%;height:100%;display:block}
+.lab{position:absolute;z-index:12;transform:translate(-50%,-50%);text-align:center;border:4px dashed var(--sea);border-radius:16px;
+ background:#fff;color:var(--sea);font-size:calc(26px*var(--u,1));font-weight:800;padding:2px 12px;line-height:1.25;transition:transform .2s}
+.lab small{display:block;font-size:calc(15px*var(--u,1));font-weight:400;color:#64748b}
+.lab.hot{background:#dbeafe;transform:translate(-50%,-50%) scale(1.12)}
+.lab.ok{border-style:solid;border-color:var(--ok);background:#dcfce7;color:#15803d}
+.lab.no{animation:shake .4s;border-color:var(--bad)}
+.card{position:absolute;z-index:13;transform:translate(-50%,-50%);background:var(--sun);color:var(--ink);font-size:calc(34px*var(--u,1));font-weight:800;
+ padding:calc(12px*var(--u,1)) calc(22px*var(--u,1));border-radius:20px;box-shadow:0 7px 0 #c2410c;transition:left .35s,top .35s,transform .2s,opacity .3s;white-space:nowrap;pointer-events:auto;touch-action:none;user-select:none}
+.card.held{transition:opacity .3s;transform:translate(-50%,-50%) scale(1.15) rotate(-3deg);box-shadow:0 0 0 6px #fff,0 12px 0 #c2410c}
+.card.hot{box-shadow:0 0 0 6px var(--sea),0 7px 0 #c2410c}
+.card.bad{background:var(--bad);color:#fff;animation:shake .4s}
+.card.gone{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+@keyframes shake{25%{margin-left:-12px}75%{margin-left:12px}}
+#msg{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:14;font-size:clamp(28px,4.5vw,54px);font-weight:800;text-shadow:0 4px 0 #000a;white-space:nowrap}
+#mode{position:absolute;left:12px;bottom:10px;font-size:14px;background:#000a;border-radius:10px;padding:4px 12px}
+#quit{position:absolute;right:12px;bottom:10px;pointer-events:auto;font-size:16px;padding:8px 16px}
+#pname{font:inherit;font-size:22px;padding:10px 16px;border-radius:14px;border:0;width:min(360px,90vw);text-align:center;color:var(--ink)}
+.lb{width:min(640px,100%);border-collapse:collapse;font-size:22px;background:#ffffff12;border-radius:18px;overflow:hidden}
+.lb th{font-size:16px;font-weight:400;opacity:.8;padding:8px}
+.lb td{padding:8px 12px;border-top:1px solid #ffffff22}
+.lb td:nth-child(2){text-align:left}
+.lb tr.me td{background:#ffc93c;color:var(--ink);font-weight:800}
+.lb .medal{font-size:28px}
+#lbBox{max-height:52vh;overflow:auto;width:min(640px,100%)}
+#stage{touch-action:none;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lab{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.lab small{font-size:max(10px,calc(15px*var(--u,1)))!important}
+#msg{bottom:auto;top:58px;background:#000b;border-radius:999px;padding:2px 22px;font-size:clamp(20px,4vw,48px);text-shadow:none}
+@media (max-width:700px),(max-height:500px){
+ #top{padding:6px 8px;font-size:14px;gap:4px}#top span{padding:3px 10px}
+ #quit{top:6px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);display:none}
+ #mode{display:none}
+ .screen{gap:12px;padding:16px}.screen p{font-size:16px}
+ .how{grid-template-columns:1fr;gap:6px}.how div{padding:8px;font-size:15px}.how b{display:inline;font-size:22px;margin-right:6px}.how br{display:none}
+ button{font-size:18px;padding:12px 18px}
+ #msg{top:44px}
+}
+#xq{display:none;pointer-events:auto;background:#000a;color:#fff;font-size:16px;padding:3px 12px;border-radius:999px}
+@media (max-width:700px),(max-height:500px),(orientation:portrait){#xq{display:inline-block}#quit,#mode{display:none!important}}
+#msg:empty{display:none}
+#status.err{background:#fff;color:#b91c1c;opacity:1!important;font-size:18px!important;border-radius:14px;padding:12px 16px;max-width:640px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <video id="cam" playsinline muted></video>
+ <div id="hud" class="hide">
+  <div id="top"><span id="sc">⭐ 0</span><span id="ttl">ด่าน 1: ใบหน้า</span><span id="num">0/0</span><button id="xq" aria-label="หยุดเกม">✕</button></div>
+  <div id="board"></div>
+  <div id="msg"></div>
+  <div id="mode"></div>
+  <button id="quit" class="b2">หยุดเกม</button>
+ </div>
+ <canvas id="fx"></canvas>
+</div>
+
+<section id="home" class="screen">
+ <h1>เติมคำราชาศัพท์<br>หมวดร่างกาย</h1>
+ <p>บนจอมีรูปใบหน้าและร่างกาย แต่ละส่วนมีช่องว่างชี้อยู่ ให้นักเรียนยกมือหยิบบัตรคำราชาศัพท์ แล้วพาไปเติมในช่องของส่วนร่างกายที่ถูกต้อง</p>
+ <div class="how">
+  <div><b>✋</b>ยกมือค้างที่บัตรคำ<br>จนวงกลมเต็ม = หยิบ</div>
+  <div><b>🧍</b>พาบัตรไปที่ช่อง<br>ของส่วนร่างกายนั้น</div>
+  <div><b>✅</b>ค้างไว้ที่ช่อง<br>เพื่อเติมคำ</div>
+ </div>
+ <label style="font-size:18px">ชื่อผู้เล่น / ทีม<br><input id="pname" maxlength="24" placeholder="เช่น ป.4/1 ทีมช้าง"></label>
+ <div class="row">
+  <button class="b1" id="goCam">📷 เริ่มเกม (ใช้กล้อง)</button>
+  <button class="b2" id="goMouse">👆 เล่นด้วยการแตะ/เมาส์</button>
+  <button class="b3" id="goEdit">⚙️ ตั้งค่า/แก้คำ</button>
+  <button class="b3" id="goLb">🏆 บอร์ดคะแนน</button>
+ </div>
+ <p id="status" style="font-size:16px;opacity:.85"></p>
+</section>
+
+<section id="edit" class="screen hide">
+ <h2 style="margin:0">ตั้งค่าและแก้คำราชาศัพท์</h2>
+ <p style="font-size:16px">บรรทัดละ 1 คำ: <b>คำสามัญ = ราชาศัพท์</b> (แก้ได้เฉพาะคำด้านขวา ตำแหน่งบนรูปผูกกับคำสามัญ ลบบรรทัดออกเพื่อไม่ถามส่วนนั้น)</p>
+ <textarea id="words" spellcheck="false"></textarea>
+ <div class="row">
+  <label>เวลาค้างมือ (วินาที) <input id="hold" type="number" min="0.3" max="3" step="0.1"></label>
+  <label><input id="hint" type="checkbox"> แสดงคำสามัญในช่องว่าง</label>
+  <label>บัตรคำบนจอพร้อมกัน <input id="nc" type="number" min="2" max="6"></label>
+ </div>
+ <div class="row"><button class="b1" id="save">บันทึก</button><button class="b3" id="reset">คืนค่าเดิม</button><button class="b3" id="back">กลับ</button></div>
+</section>
+
+<section id="lbs" class="screen hide">
+ <h1>🏆 บอร์ดคะแนน</h1>
+ <div id="lbBox2"></div>
+ <div class="row"><button class="b2" id="lbBack">กลับหน้าแรก</button><button class="b3" id="lbClear">ล้างบอร์ดคะแนน</button></div>
+</section>
+
+<section id="end" class="screen hide">
+ <h1 id="endH">เก่งมาก! 🎉</h1>
+ <p id="endTxt" style="font-size:26px"></p>
+ <div id="lbBox"></div>
+ <div class="row"><button class="b1" id="again">เล่นอีกครั้ง</button><button class="b2" id="home2">หน้าแรก</button></div>
+</section>
+
+<script type="module">
+const $=i=>document.getElementById(i);
+/* ---------- boards: anchors in SVG viewBox units ---------- */
+const SKIN='#f6c9a0',SK2='#e9a97a',HAIR='#3b2417',SHIRT='#f97316',PANTS='#334155';
+const BOARDS=[
+ {name:'ด่าน 1: ใบหน้า',vb:[400,460],parts:[
+  ['ผม',200,70],['หน้าผาก',200,140],['คิ้ว',258,178],['ตา',142,212],['หู',352,245],['จมูก',200,262],['แก้ม',112,290],['ฟัน',186,314],['ปาก',252,318],['คาง',200,395]],
+  svg:`<path d="M58 230 Q50 60 200 52 Q350 60 342 230 Q330 120 200 112 Q70 120 58 230Z" fill="${HAIR}"/>
+  <ellipse cx="52" cy="245" rx="24" ry="40" fill="${SK2}"/><ellipse cx="348" cy="245" rx="24" ry="40" fill="${SK2}"/>
+  <ellipse cx="200" cy="250" rx="150" ry="165" fill="${SKIN}"/>
+  <path d="M60 200 Q70 105 200 100 Q330 105 340 200 Q300 120 200 125 Q100 120 60 200Z" fill="${HAIR}"/>
+  <path d="M112 182 Q142 166 172 180" stroke="${HAIR}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M228 180 Q258 166 288 182" stroke="${HAIR}" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <ellipse cx="142" cy="214" rx="24" ry="16" fill="#fff"/><circle cx="142" cy="214" r="10" fill="#3b2417"/><ellipse cx="258" cy="214" rx="24" ry="16" fill="#fff"/><circle cx="258" cy="214" r="10" fill="#3b2417"/>
+  <path d="M200 225 Q190 262 200 272 Q212 274 216 266" stroke="${SK2}" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="112" cy="290" r="22" fill="#f59e9e" opacity=".6"/><circle cx="288" cy="290" r="22" fill="#f59e9e" opacity=".6"/>
+  <path d="M150 305 Q200 360 250 305Z" fill="#b4233a"/><path d="M160 308 L240 308 L234 320 L166 320Z" fill="#fff"/>`},
+ {name:'ด่าน 2: ร่างกาย',vb:[400,640],parts:[
+  ['ศีรษะ',200,32],['คอ',200,152],['ไหล่',262,176],['อก',216,215],['แขน',112,250],['ท้อง',200,305],['มือ',322,362],['นิ้ว',68,378],['ขา',234,448],['เข่า',166,500],['เท้า',242,600]],
+  svg:`<g stroke-linecap="round" fill="none">
+  <path d="M136 182 L104 270 L82 352" stroke="${SKIN}" stroke-width="30"/><path d="M264 182 L296 270 L318 352" stroke="${SKIN}" stroke-width="30"/>
+  <path d="M170 410 L166 580" stroke="${SKIN}" stroke-width="34"/><path d="M230 410 L236 580" stroke="${SKIN}" stroke-width="34"/></g>
+  <circle cx="80" cy="366" r="20" fill="${SKIN}"/><circle cx="320" cy="366" r="20" fill="${SKIN}"/>
+  <g stroke="${SKIN}" stroke-width="7" stroke-linecap="round"><path d="M68 378 L60 394M78 384 L74 402M88 382 L90 400"/><path d="M332 378 L340 394M322 384 L326 402M312 382 L310 400"/></g>
+  <circle cx="166" cy="500" r="5" fill="${SK2}"/><circle cx="236" cy="500" r="5" fill="${SK2}"/>
+  <ellipse cx="156" cy="596" rx="34" ry="16" fill="#ef4444"/><ellipse cx="246" cy="596" rx="34" ry="16" fill="#ef4444"/>
+  <rect x="186" y="128" width="28" height="40" fill="${SK2}"/>
+  <path d="M128 172 Q200 152 272 172 L292 240 L262 246 L258 360 L142 360 L138 246 L108 240Z" fill="${SHIRT}"/>
+  <path d="M142 356 L258 356 L262 430 L208 430 L200 392 L192 430 L138 430Z" fill="${PANTS}"/>
+  <ellipse cx="146" cy="92" rx="12" ry="20" fill="${SK2}"/><ellipse cx="254" cy="92" rx="12" ry="20" fill="${SK2}"/>
+  <circle cx="200" cy="88" r="56" fill="${SKIN}"/>
+  <path d="M144 86 Q144 28 200 28 Q256 28 256 86 Q240 52 200 52 Q160 52 144 86Z" fill="${HAIR}"/>
+  <circle cx="180" cy="90" r="6" fill="#3b2417"/><circle cx="220" cy="90" r="6" fill="#3b2417"/>
+  <path d="M182 112 Q200 126 218 112" stroke="#b4233a" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+];
+const DEFAULT=`ผม = พระเกศา
+หน้าผาก = พระนลาฏ
+คิ้ว = พระขนง
+ตา = พระเนตร
+หู = พระกรรณ
+จมูก = พระนาสิก
+แก้ม = พระปราง
+ฟัน = พระทนต์
+ปาก = พระโอษฐ์
+คาง = พระหนุ
+ศีรษะ = พระเศียร
+คอ = พระศอ
+ไหล่ = พระอังสา
+อก = พระอุระ
+แขน = พระพาหา
+ท้อง = พระอุทร
+มือ = พระหัตถ์
+นิ้ว = พระองคุลี
+ขา = พระเพลา
+เข่า = พระชานุ
+เท้า = พระบาท`;
+const KEY='rachasap_bodymap';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+const cfg={words:st.words||DEFAULT,hold:st.hold||0.9,hint:st.hint??true,nc:st.nc||4};
+const dict=t=>Object.fromEntries(t.split('\n').map(l=>l.split('=').map(s=>s.trim())).filter(p=>p.length===2&&p[0]&&p[1]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound & speech ---------- */
+let ac;function beep(f,d=.15,type='sine',v=.2){try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+const sGood=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*90));
+const sBad=()=>{beep(220,.3,'sawtooth',.12);setTimeout(()=>beep(180,.35,'sawtooth',.12),150)};
+const sPick=()=>beep(880,.08,'square',.08);
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+
+/* ---------- camera & tracking ---------- */
+const video=$('cam'),fx=$('fx'),ctx=fx.getContext('2d');
+let mode='mouse',camOn=false,hands=null,lastVT=-1,mouse=null,mouseDown=false,motionX=null,prevPix=null;
+async function startCam(){
+ $('status').textContent='กำลังเปิดกล้อง…';
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error('no-media');
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false})}
+ catch(e){if(e.name==='OverconstrainedError')stream=await navigator.mediaDevices.getUserMedia({video:true});else throw e}
+ video.srcObject=stream;await video.play();camOn=true;
+ $('status').textContent='กำลังโหลดระบบตรวจจับมือ… (ต้องต่ออินเทอร์เน็ต)';
+ try{
+  const v='0.10.14',m=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/vision_bundle.mjs`);
+  const fs=await m.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/wasm`);
+  const o=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2});
+  try{hands=await m.HandLandmarker.createFromOptions(fs,o('GPU'))}catch{hands=await m.HandLandmarker.createFromOptions(fs,o('CPU'))}
+ }catch(e){console.warn(e);const c=document.createElement('canvas');c.width=80;c.height=45;motionX=c.getContext('2d',{willReadFrequently:true})}
+}
+function toScreen(nx,ny){const W=innerWidth,H=innerHeight,vw=video.videoWidth||1280,vh=video.videoHeight||720,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;
+ return{x:(W-dw)/2+(1-nx)*dw,y:(H-dh)/2+ny*dh}}
+let lastP=[];
+function getPointers(){
+ if(mode==='mouse')return mouse?[{...mouse,press:mouseDown}]:[];
+ if(mode==='hand'&&hands&&video.readyState>=2&&video.currentTime!==lastVT){lastVT=video.currentTime;
+  const r=hands.detectForVideo(video,performance.now());
+  lastP=(r.landmarks||[]).map(l=>{const q=[0,5,9,17].map(i=>l[i]);return toScreen(q.reduce((a,b)=>a+b.x,0)/4,q.reduce((a,b)=>a+b.y,0)/4)})}
+ return mode==='hand'?lastP:[];
+}
+function motionIn(rects){
+ if(!motionX||video.readyState<2)return rects.map(()=>0);
+ motionX.drawImage(video,0,0,80,45);const px=motionX.getImageData(0,0,80,45).data,cur=new Uint8Array(3600);
+ for(let i=0;i<3600;i++)cur[i]=(px[i*4]+px[i*4+1]+px[i*4+2])/3;
+ const out=rects.map(r=>{if(!prevPix)return 0;let n=0,t=0;
+  for(let y=0;y<45;y++)for(let x=0;x<80;x++){const p=toScreen((x+.5)/80,(y+.5)/45);
+   if(p.x>r.left&&p.x<r.right&&p.y>r.top&&p.y<r.bottom){t++;if(Math.abs(cur[y*80+x]-prevPix[y*80+x])>28)n++}}
+  return t?n/t:0});
+ prevPix=cur;return out;
+}
+
+/* ---------- game state ---------- */
+let player='',gid=0,bi=0,score=0,miss=0,t0=0,labs=[],cards=[],queue=[],held=null,lostT=0,busy=false,geo=null;
+const dwell=new Map();
+function newGame(){player=($('pname').value.trim()||'ผู้เล่น').slice(0,24);gid++;bi=0;score=0;miss=0;t0=Date.now();show('hud');startBoard()}
+function startBoard(){
+ const B=BOARDS[bi],D=dict(cfg.words);
+ $('board').innerHTML=`<svg viewBox="0 0 ${B.vb[0]} ${B.vb[1]}">${B.svg}</svg>`;
+ document.querySelectorAll('.lab,.card').forEach(e=>e.remove());
+ labs=B.parts.filter(p=>D[p[0]]).map(([c,x,y])=>{const el=document.createElement('div');el.className='lab';
+  if(cfg.hint){const s=document.createElement('small');s.textContent=c;el.appendChild(s)}
+  const sp=document.createElement('span');sp.textContent='?';el.appendChild(sp);$('hud').appendChild(el);
+  return{c,ans:D[c],ax:x,ay:y,el,done:false}});
+ if(!labs.length){bi++;return bi<BOARDS.length?startBoard():finish()}
+ queue=shuffle(labs.map(l=>l.ans));cards=[];held=null;busy=false;dwell.clear();
+ $('ttl').textContent=B.name;layout();fillCards();upd();
+}
+const pts=()=>Math.max(0,score*10-miss*2);
+function upd(){$('sc').textContent=`👤 ${player} · ⭐ ${pts()}`;$('num').textContent=`เติมแล้ว ${labs.filter(l=>l.done).length}/${labs.length}`}
+// screen geometry: board in the middle, blank labels beside it, word cards on the outer edges
+function layout(){
+ if(!labs.length)return;const B=BOARDS[bi],W=innerWidth,H=innerHeight,port=H>W*1.05,small=W<700||H<500;
+ const top=small?44:64,bot=small?12:56,mid=B.vb[0]/2,ar=B.vb[0]/B.vb[1];
+ const u=port?Math.min(1,W/620,H/1000):Math.min(1,W/1240,H/700);document.documentElement.style.setProperty('--u',u);
+ let alt=0;labs.forEach(l=>{l.side=l.ax<mid?0:l.ax>mid?1:(alt++%2)});
+ const nMax=Math.max(...[0,1].map(sd=>labs.filter(l=>l.side===sd).length));
+ let lw,bw,bx,by,bH,tray=0;
+ if(port){ // phone/iPad upright: board + labels on top, card tray at the bottom
+  tray=Math.min(H*.24,Math.max(150,Math.ceil(cfg.nc/2)*80*u+30));lw=W*.27;
+  const areaH=H-top-tray-10;bw=Math.min(W-2*lw-28,areaH*.8*ar);bH=bw/ar;bx=(W-bw)/2;by=top+(areaH-bH)/2;
+ }else{
+  const bh=H-top-bot;lw=Math.max(150*u,W*.12);bw=Math.min(bh*ar,W*(u<1?.3:.34));bH=bw/ar;bx=(W-bw)/2;by=top+(bh-bH)/2;
+ }
+ const k=bw/B.vb[0],lo=top+4,hi=H-(port?tray:bot)-4,gap=Math.min((cfg.hint?66:52)*Math.max(u,.7),(hi-lo)/nMax);
+ Object.assign($('board').style,{left:bx+'px',top:by+'px',width:bw+'px',height:bH+'px'});
+ for(const side of[0,1]){const L=labs.filter(l=>l.side===side).sort((a,b)=>a.ay-b.ay);
+  let y=lo+gap/2;L.forEach(l=>{l.px=bx+l.ax*k;l.py=by+l.ay*k;l.y=Math.max(y,l.py);y=l.y+gap});
+  const over=y-gap/2-hi;if(over>0)L.forEach(l=>l.y-=over);
+  for(let i=L.length-2;i>=0;i--)L[i].y=Math.min(L[i].y,L[i+1].y-gap);
+  L.forEach(l=>{l.x=side?bx+bw+lw/2+(port?6:12):bx-lw/2-(port?6:12);Object.assign(l.el.style,{left:l.x+'px',top:l.y+'px',minWidth:lw+'px',maxWidth:lw+'px'})})}
+ let sl;
+ if(port){const rows=Math.ceil(cfg.nc/2);sl=Array.from({length:cfg.nc},(_,i)=>({x:W*(i%2?.74:.26),y:H-tray+(Math.floor(i/2)+.5)*(tray-8)/rows}))}
+ else{const edge=bx-lw-12,cx=[edge/2,W-edge/2];sl=[[cx[0],.3],[cx[1],.3],[cx[0],.62],[cx[1],.62],[cx[0],.9],[cx[1],.9]].slice(0,cfg.nc).map(([x,f])=>({x,y:top+f*(H-top-bot)}))}
+ geo={slots:sl};
+ cards.forEach(c=>{c.home=geo.slots[c.slot];if(c!==held&&!busy){c.x=c.home.x;c.y=c.home.y;place(c)}});
+}
+function fillCards(){
+ geo.slots.forEach((s,i)=>{if(cards.some(c=>c.slot===i)||!queue.length)return;const w=queue.shift(),el=document.createElement('div');
+  el.className='card';el.textContent=w;$('hud').appendChild(el);const c={w,el,slot:i,home:s,x:s.x,y:s.y};place(c);cards.push(c);
+  el.addEventListener('pointerdown',e=>{if(mode!=='mouse'||busy)return;e.preventDefault();grab(c);mouse={x:e.clientX,y:e.clientY};mouseDown=true})});
+}
+const place=c=>{c.el.style.left=c.x+'px';c.el.style.top=c.y+'px'};
+function grab(c){if(held||busy)return;held=c;c.el.classList.add('held');sPick();say(c.w)}
+function release(){if(!held)return;held.el.classList.remove('held');held.x=held.home.x;held.y=held.home.y;place(held);held=null}
+function drop(c,l){
+ busy=true;c.x=l.x;c.y=l.y;c.el.classList.remove('held');place(c);held=null;const g=gid;
+ setTimeout(()=>{if(g!==gid)return;
+  if(c.w===l.ans){l.done=true;l.el.classList.add('ok');l.el.lastChild.textContent=l.ans;c.el.classList.add('gone');score++;
+   cards=cards.filter(x=>x!==c);setTimeout(()=>c.el.remove(),300);sGood();confetti(l.x,l.y);say(`${l.c} ราชาศัพท์คือ ${l.ans}`);
+   $('msg').textContent=['ถูกต้อง! 🎉','เยี่ยมมาก! ⭐','เก่งสุดๆ! 👏'][Math.random()*3|0];upd();
+   setTimeout(()=>{if(g!==gid)return;$('msg').textContent='';busy=false;
+    if(labs.every(l=>l.done)){bi++;if(bi<BOARDS.length){$('msg').textContent='ไปด่านต่อไป! 🚀';setTimeout(()=>{if(g===gid){$('msg').textContent='';startBoard()}},1500)}else finish()}
+    else fillCards()},1400);
+  }else{miss++;upd();c.el.classList.add('bad');l.el.classList.add('no');sBad();$('msg').textContent=`${c.w} ไม่ใช่${cfg.hint?' '+l.c:'ส่วนนี้'} ลองใหม่นะ 💪`;
+   setTimeout(()=>{if(g!==gid)return;c.el.classList.remove('bad');l.el.classList.remove('no');c.x=c.home.x;c.y=c.home.y;place(c);busy=false;$('msg').textContent=''},900)}
+ },380);
+}
+const LBK='rachasap_board';
+function getLb(){try{return JSON.parse(localStorage.getItem(LBK)||'[]')}catch{return[]}}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const rank=a=>a.sort((x,y)=>y.p-x.p||x.t-y.t);
+function lbHtml(list,meId){
+ if(!list.length)return '<p style="opacity:.8">ยังไม่มีคะแนน มาเล่นกันเลย!</p>';
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ return `<table class="lb"><tr><th>อันดับ</th><th style="text-align:left">ชื่อ</th><th>คะแนน</th><th>ผิด</th><th>เวลา</th></tr>${list.map((r,i)=>
+  `<tr class="${r.id===meId?'me':''}"><td class="medal">${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.n)}</td><td><b>${r.p}</b></td><td>${r.m}</td><td>${fmt(r.t)}</td></tr>`).join('')}</table>`}
+function finish(){show('end');const s=Math.round((Date.now()-t0)/1000),me={id:Date.now(),n:player,p:pts(),c:score,m:miss,t:s,d:new Date().toLocaleDateString('th-TH')};
+ const list=rank([...getLb(),me]).slice(0,50);try{localStorage.setItem(LBK,JSON.stringify(list))}catch{}
+ const r=list.findIndex(x=>x.id===me.id)+1;
+ $('endH').textContent=r===1?'แชมป์! 🏆':r&&r<=3?'ติดท็อป 3! 🎉':'เก่งมาก! 🎉';
+ $('endTxt').textContent=`${player} ได้ ${me.p} คะแนน · ถูก ${score} คำ ผิด ${miss} ครั้ง · เวลา ${fmt(s)}${r?' · อันดับที่ '+r:''}`;
+ $('lbBox').innerHTML=lbHtml(list.slice(0,10),me.id);sGood()}
+const inside=(p,r,pad=0)=>p.x>r.left-pad&&p.x<r.right+pad&&p.y>r.top-pad&&p.y<r.bottom+pad;
+
+/* ---------- effects & main loop ---------- */
+let parts=[];
+function confetti(x,y){for(let i=0;i<70;i++){const a=Math.random()*6.28,s=3+Math.random()*8;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,c:`hsl(${Math.random()*360},90%,60%)`,l:80})}}
+function ring(x,y,p,col){ctx.lineWidth=10;ctx.strokeStyle='#ffffff66';ctx.beginPath();ctx.arc(x,y,38,0,6.28);ctx.stroke();
+ if(p>0){ctx.strokeStyle=col;ctx.beginPath();ctx.arc(x,y,38,-1.57,-1.57+6.28*Math.min(1,p));ctx.stroke()}}
+let lastT=performance.now();
+function loop(t){
+ const dt=Math.min(.1,(t-lastT)/1000);lastT=t;fx.width=innerWidth;fx.height=innerHeight;ctx.clearRect(0,0,fx.width,fx.height);
+ if(!$('hud').classList.contains('hide')&&labs.length){
+  labs.forEach(l=>{const r=l.el.getBoundingClientRect(),ex=l.side?r.left:r.right;ctx.strokeStyle=l.done?'#16a34a':'#1fa2ff';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(ex,l.y);ctx.lineTo(l.px,l.py);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(l.px,l.py,8,0,6.28);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()});
+  const P=getPointers(),hs=+cfg.hold||.9,open=labs.filter(l=>!l.done);
+  cards.forEach(c=>c.el.classList.remove('hot'));labs.forEach(l=>l.el.classList.remove('hot'));
+  if(mode==='motion'&&!busy){
+   // wave at a card to pick it, then wave at a blank to place it
+   const targets=held?open.map(l=>l.el):cards.map(c=>c.el),m=motionIn(targets.map(e=>e.getBoundingClientRect()));
+   targets.forEach((e,i)=>{const k=(held?'L':'C')+i,v=Math.max(0,(dwell.get(k)||0)+(m[i]>.1?dt/hs:-dt));dwell.set(k,v);
+    if(v>0){e.classList.add('hot');const r=e.getBoundingClientRect();ring(r.left+r.width/2,r.top+r.height/2,v,held?'#2ecc71':'#ffc93c')}
+    if(v>=1&&!busy){dwell.clear();held?drop(held,open[i]):grab(cards[i])}});
+  }else if(held&&!busy){
+   const p=P.length?P.reduce((a,b)=>Math.hypot(a.x-held.x,a.y-held.y)<Math.hypot(b.x-held.x,b.y-held.y)?a:b):null;
+   if(p){lostT=0;held.x+=(p.x-held.x)*.6;held.y+=(p.y-held.y)*.6;place(held);
+    const l=open.find(l=>inside(held,l.el.getBoundingClientRect(),20));
+    if(l){l.el.classList.add('hot');const key='d'+l.c,v=mode==='mouse'?(p.press?0:1):(dwell.get(key)||0)+dt/(hs*.7);
+     for(const k of[...dwell.keys()])if(k!==key)dwell.delete(k);dwell.set(key,v);ring(held.x,held.y,v,'#2ecc71');if(v>=1){dwell.clear();drop(held,l)}}
+    else{dwell.clear();if(mode==='mouse'&&!p.press)release()}
+   }else if((lostT+=dt)>1.5)release();
+  }else if(!busy&&mode==='hand'){
+   const seen=new Set();
+   P.forEach(p=>{const c=cards.find(c=>inside(p,c.el.getBoundingClientRect(),25));
+    if(c){seen.add(c.w);const v=(dwell.get(c.w)||0)+dt/hs;dwell.set(c.w,v);c.el.classList.add('hot');ring(p.x,p.y,v,'#ffc93c');if(v>=1){dwell.clear();grab(c)}}});
+   for(const k of[...dwell.keys()])if(!seen.has(k))dwell.delete(k);
+  }
+  if(mode==='hand')P.forEach(p=>{ctx.fillStyle='#ffc93c';ctx.strokeStyle='#1b1b3a';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,16,0,6.28);ctx.fill();ctx.stroke()});
+ }
+ parts=parts.filter(q=>q.l-->0);parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.35;ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,10,14)});
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- UI ---------- */
+function show(id){['home','edit','end','lbs'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('hud').classList.toggle('hide',id!=='hud')}
+const modeTxt=()=>({hand:'✋ โหมดติดตามมือ',motion:'👋 โหมดตรวจจับการเคลื่อนไหว: โบกมือที่บัตรคำ แล้วโบกที่ช่องว่าง',mouse:'👆 แตะค้างที่บัตรคำ แล้วลากไปวาง'}[mode]);
+$('goCam').onclick=async()=>{$('status').classList.remove('err');try{if(!camOn)await startCam();mode=hands?'hand':'motion';$('mode').textContent=modeTxt();$('status').textContent='';newGame()}
+ catch(e){console.warn(e);$('status').classList.add('err');$('status').textContent=camError(e)}};
+function camError(e){
+ const inFrame=(()=>{try{return self!==top}catch{return true}})(),n=e&&e.name||'';
+ if(inFrame)return '📷 หน้านี้เปิดอยู่ในลิงก์ของ Claude ซึ่งไม่อนุญาตให้ใช้กล้อง ให้ดาวน์โหลดไฟล์ index.html แล้วเปิดใน Chrome บนคอมพิวเตอร์ หรือเปิดจากเว็บไซต์ https ของเกม — ตอนนี้กด "เล่นด้วยการแตะ/เมาส์" แทนได้';
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)return '📷 การเปิดแบบนี้ใช้กล้องไม่ได้ ต้องเปิดผ่านเว็บไซต์ https หรือเปิดไฟล์ใน Chrome บนคอมพิวเตอร์ (iPhone/iPad เปิดไฟล์ตรงๆ ใช้กล้องไม่ได้)';
+ if(n==='NotAllowedError'||n==='SecurityError')return '📷 เบราว์เซอร์ไม่ได้รับอนุญาตให้ใช้กล้อง: กดไอคอนกล้อง/แม่กุญแจที่แถบที่อยู่ เลือก "อนุญาต" แล้วรีเฟรชหน้า (Windows: ตั้งค่า > ความเป็นส่วนตัว > กล้อง ต้องเปิดให้แอปเดสก์ท็อปใช้ได้)';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return '📷 ไม่พบกล้อง: ตรวจสอบว่าเสียบเว็บแคมแล้ว';
+ if(n==='NotReadableError'||n==='AbortError')return '📷 กล้องถูกโปรแกรมอื่นใช้อยู่ (เช่น Zoom, Meet, LINE, Teams) ปิดโปรแกรมนั้นแล้วลองใหม่';
+ return '📷 เปิดกล้องไม่ได้ ('+(n||e)+') ลองรีเฟรชหน้า หรือกด "เล่นด้วยการแตะ/เมาส์" แทน'}
+$('goMouse').onclick=()=>{mode='mouse';$('mode').textContent=modeTxt();newGame()};
+$('goEdit').onclick=()=>{$('words').value=cfg.words;$('hold').value=cfg.hold;$('hint').checked=cfg.hint;$('nc').value=cfg.nc;show('edit')};
+$('save').onclick=()=>{Object.assign(cfg,{words:$('words').value,hold:+$('hold').value||.9,hint:$('hint').checked,nc:Math.min(6,Math.max(2,+$('nc').value||4))});
+ try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}show('home');$('status').textContent='บันทึกแล้ว'};
+$('reset').onclick=()=>{$('words').value=DEFAULT};$('back').onclick=()=>show('home');
+$('again').onclick=newGame;
+$('goLb').onclick=()=>{$('lbClear').textContent='ล้างบอร์ดคะแนน';$('lbBox2').innerHTML=`<div id="lbBox">${lbHtml(rank(getLb()).slice(0,20))}</div>`;show('lbs')};
+$('lbBack').onclick=()=>show('home');
+$('lbClear').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){try{localStorage.removeItem(LBK)}catch{}b.dataset.sure='';$('goLb').onclick()}else{b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'}};
+try{$('pname').value=localStorage.getItem('rachasap_last')||''}catch{}
+$('pname').addEventListener('change',()=>{try{localStorage.setItem('rachasap_last',$('pname').value)}catch{}});$('home2').onclick=()=>show('home');$('quit').onclick=()=>{gid++;release();show('home')};
+addEventListener('pointermove',e=>{if(mode==='mouse')mouse={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',()=>{mouseDown=false});addEventListener('pointercancel',()=>{mouseDown=false});
+$('xq').onclick=()=>$('quit').click();
+addEventListener('resize',layout);
+</script>
+</body>
+</html>
